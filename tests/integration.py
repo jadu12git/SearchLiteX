@@ -54,8 +54,14 @@ def main():
         _, deleted = call("GET", f"/api/search?q={replacement_term}")
         assert all(row["id"] != a["id"] for row in deleted["results"])
     finally:
-        for id in ids:
-            call("DELETE", f"/api/documents/{id}")
+        cleanup_errors = []
+        for document_id in ids:
+            try:
+                call("DELETE", f"/api/documents/{document_id}")
+            except Exception as exc:
+                cleanup_errors.append(exc)
+        if cleanup_errors:
+            raise ExceptionGroup("Integration document cleanup failed", cleanup_errors)
     print("PASS real PostgreSQL upsert, duplicate URL deduplication, TF-IDF ranking, query and listing")
     print("ALL SEARCHLITEX INTEGRATION CHECKS PASSED")
 

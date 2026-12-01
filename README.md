@@ -121,7 +121,7 @@ For pytest without local installation:
 docker run --rm -v "$PWD":/app -w /app python:3.12-slim sh -c "pip install -r requirements.txt && pytest -q"
 ```
 
-The integration suite uses actual PostgreSQL + FastAPI containers to test upserts, duplicate URL handling, TF-IDF queries, empty queries and document listing. GitHub Actions also checks Python tests, the Java client compilation, and the live integration suite. See [Actions](https://github.com/jadu12git/SearchLiteX/actions) for real results.
+The integration suite uses actual PostgreSQL + FastAPI containers to test upserts, duplicate URL handling, TF-IDF queries, empty queries, document listing, stale-posting removal after updates, and search-result removal after deletion. GitHub Actions also checks Python tests, the Java client compilation, and the live integration suite. See [Actions](https://github.com/jadu12git/SearchLiteX/actions) for real results.
 
 ## Ranking and indexing explained
 
@@ -144,7 +144,7 @@ On ingestion, SearchLiteX normalizes text to lowercase Unicode tokens and stores
 
 - Exercise `/api/crawl` against a permitted public HTML page and verify the page can be found afterward; the live integration suite currently seeds documents directly rather than crawling the internet.
 - Execute the Java 21 CLI against the running API to confirm the cross-language request path beyond Java compilation.
-- Add crawler URL-policy tests using network-isolated fixtures, SQL-backed integration tests for posting updates and deletion, and pagination/performance measurements.
+- Add crawler URL-policy tests using network-isolated fixtures and pagination/performance measurements. The existing live integration suite already checks posting replacement and deletion.
 - Improve candidate retrieval by querying posting lists in PostgreSQL before scoring rather than loading all rows.
 
 ## Scope

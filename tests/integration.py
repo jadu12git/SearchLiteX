@@ -30,8 +30,9 @@ def main():
         status, a = call("POST", "/api/documents", {"url": f"https://example.org/{marker}/a", "title": "Python search", "content": f"{python_term} {python_term} inverted index tf idf"})
         assert status == 201
         ids.append(a["id"])
-        _, b = call("POST", "/api/documents", {"url": f"https://example.org/{marker}/b", "title": "Java client", "content": "java java java rest api"})
+        status, b = call("POST", "/api/documents", {"url": f"https://example.org/{marker}/b", "title": "Java client", "content": "java java java rest api"})
         ids.append(b["id"])
+        assert status == 201
         _, duplicate = call("POST", "/api/documents", {"url": f"https://example.org/{marker}/a", "title": "Python search", "content": f"{python_term} {python_term} inverted index tf idf"})
         assert duplicate["id"] == a["id"]
         _, result = call("GET", f"/api/search?q={python_term}")

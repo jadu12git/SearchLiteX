@@ -37,6 +37,7 @@ def main():
         assert duplicate["id"] == a["id"]
         _, result = call("GET", f"/api/search?q={python_term}")
         assert result["results"] and result["results"][0]["id"] == a["id"]
+        assert all(row["id"] != b["id"] for row in result["results"]), "Unrelated document matched unique search term"
         _, empty = call("GET", "/api/search?q=")
         assert empty["results"] == []
         _, listing = call("GET", "/api/documents")

@@ -59,7 +59,8 @@ def main():
         cleanup_errors = []
         for document_id in ids:
             try:
-                call("DELETE", f"/api/documents/{document_id}")
+                status, _ = call("DELETE", f"/api/documents/{document_id}")
+                assert status == 204, f"Cleanup returned HTTP {status} for document {document_id}"
             except Exception as exc:
                 cleanup_errors.append(exc)
         if cleanup_errors:

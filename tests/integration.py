@@ -1,6 +1,7 @@
 """Live PostgreSQL and HTTP API integration test. Uses only Python stdlib."""
 import json
 import os
+import sys
 import time
 import uuid
 from urllib.request import Request, urlopen
@@ -56,6 +57,8 @@ def main():
         _, deleted = call("GET", f"/api/search?q={replacement_term}")
         assert all(row["id"] != a["id"] for row in deleted["results"])
     finally:
+        # Capture the original failure before cleanup can raise another exception.
+        original_error = sys.exc_info()[1]
         cleanup_errors = []
         for document_id in ids:
             try:
@@ -64,7 +67,11 @@ def main():
             except Exception as exc:
                 cleanup_errors.append(exc)
         if cleanup_errors:
-            raise ExceptionGroup("Integration document cleanup failed", cleanup_errors)
+            if original_error is not None:
+                for error in cleanup_errors:
+                    original_error.add_note(f"Document cleanup failed: {error!r}")
+            else:
+                raise ExceptionGroup("Integration document cleanup failed", cleanup_errors)
     print("PASS real PostgreSQL upsert, duplicate URL deduplication, TF-IDF ranking, query and listing")
     print("ALL SEARCHLITEX INTEGRATION CHECKS PASSED")
 

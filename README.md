@@ -110,6 +110,8 @@ java java-client/SearchLiteXClient.java "python search"
 
 ## Tests
 
+The live integration script requires Python 3.11 or newer (it uses exception groups and exception notes for cleanup diagnostics).
+
 ```bash
 docker compose up -d --build
 python3 tests/integration.py
